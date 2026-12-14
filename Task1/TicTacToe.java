@@ -2,15 +2,15 @@ import java.util.Scanner;
 
 public class TicTacToe {
 
-    // board ko khali karne ke liye
-    public static void boardSaafKaro(char[] board) {
+    // To clear the board
+    public static void clearBoard(char[] board) {
         for (int i = 0; i < 9; i++) {
             board[i] = ' ';
         }
     }
 
-    // board dikhane ke liye
-    public static void boardDikhao(char[] board) {
+    // To display the board
+    public static void showBoard(char[] board) {
         System.out.println();
         System.out.println(" " + board[0] + " | " + board[1] + " | " + board[2]);
         System.out.println("---+---+---");
@@ -20,19 +20,19 @@ public class TicTacToe {
         System.out.println();
     }
 
-    // koi jeeta hai kya ye check karne ke liye
-    public static boolean koiJeeta(char[] b, char ch) {
-        // jeetne wale saare combination
-        int[][] jeetWale = {
-            {0, 1, 2}, {3, 4, 5}, {6, 7, 8}, // sidhi lines
-            {0, 3, 6}, {1, 4, 7}, {2, 5, 8}, // khadi lines
-            {0, 4, 8}, {2, 4, 6} // tedhi lines
+    // To check if someone has won
+    public static boolean checkWinner(char[] b, char ch) {
+        // All winning combinations
+        int[][] winningCombos = {
+            {0, 1, 2}, {3, 4, 5}, {6, 7, 8}, // Rows
+            {0, 3, 6}, {1, 4, 7}, {2, 5, 8}, // Columns
+            {0, 4, 8}, {2, 4, 6} // Diagonals
         };
 
-        for (int i = 0; i < jeetWale.length; i++) {
-            int a = jeetWale[i][0];
-            int c = jeetWale[i][1];
-            int d = jeetWale[i][2];
+        for (int i = 0; i < winningCombos.length; i++) {
+            int a = winningCombos[i][0];
+            int c = winningCombos[i][1];
+            int d = winningCombos[i][2];
             if (b[a] == ch && b[c] == ch && b[d] == ch) {
                 return true;
             }
@@ -43,81 +43,81 @@ public class TicTacToe {
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
         char[] board = new char[9];
-        char abhiKaPlayer = 'X';
-        boolean khelKhatam = false;
-        String dobara;
+        char currentPlayer = 'X';
+        boolean gameOver = false;
+        String playAgain;
 
         do {
-            boardSaafKaro(board);
-            abhiKaPlayer = 'X';
-            khelKhatam = false;
+            clearBoard(board);
+            currentPlayer = 'X';
+            gameOver = false;
 
-            System.out.println("Tic Tac Toe Game Shuru!");
-            System.out.println("Cell number is tarah hai:");
+            System.out.println("Tic Tac Toe Game Started!");
+            System.out.println("Cell numbers are like this:");
             System.out.println(" 1 | 2 | 3 ");
             System.out.println("---+---+---");
             System.out.println(" 4 | 5 | 6 ");
             System.out.println("---+---+---");
             System.out.println(" 7 | 8 | 9 ");
 
-            while (khelKhatam == false) {
-                boardDikhao(board);
-                System.out.print("Player " + abhiKaPlayer + " apna number daalo (1-9): ");
-                String likha = input.nextLine();
+            while (gameOver == false) {
+                showBoard(board);
+                System.out.print("Player " + currentPlayer + " enter your number (1-9): ");
+                String typed = input.nextLine();
 
                 int num;
                 try {
-                    num = Integer.parseInt(likha);
+                    num = Integer.parseInt(typed);
                 } catch (Exception e) {
-                    System.out.println("Are number daalo, akshar nahi!");
+                    System.out.println("Please enter a number, not a letter!");
                     continue;
                 }
 
                 if (num < 1 || num > 9) {
-                    System.out.println("1 se 9 ke beech me daalo.");
+                    System.out.println("Enter a number between 1 and 9.");
                     continue;
                 }
 
                 if (board[num - 1] != ' ') {
-                    System.out.println("Ye wala pehle se bhara hai, dusra try karo.");
+                    System.out.println("This cell is already filled, try another one.");
                     continue;
                 }
 
-                board[num - 1] = abhiKaPlayer;
+                board[num - 1] = currentPlayer;
 
-                if (koiJeeta(board, abhiKaPlayer)) {
-                    boardDikhao(board);
-                    System.out.println("Player " + abhiKaPlayer + " jeet gaya! Congrats!");
-                    khelKhatam = true;
+                if (checkWinner(board, currentPlayer)) {
+                    showBoard(board);
+                    System.out.println("Player " + currentPlayer + " wins! Congratulations!");
+                    gameOver = true;
                 } else {
-                    // check draw hai kya
-                    boolean fullHai = true;
+                    // Check for draw
+                    boolean isFull = true;
                     for (int i = 0; i < 9; i++) {
                         if (board[i] == ' ') {
-                            fullHai = false;
+                            isFull = false;
                         }
                     }
-                    if (fullHai) {
-                        boardDikhao(board);
-                        System.out.println("Draw ho gaya, koi nahi jeeta.");
-                        khelKhatam = true;
+                    if (isFull) {
+                        showBoard(board);
+                        System.out.println("It is a Draw, no one wins.");
+                        gameOver = true;
                     } else {
-                        // player badal do
-                        if (abhiKaPlayer == 'X') {
-                            abhiKaPlayer = 'O';
+                        // Change the player
+                        if (currentPlayer == 'X') {
+                            currentPlayer = 'O';
                         } else {
-                            abhiKaPlayer = 'X';
+                            currentPlayer = 'X';
                         }
                     }
                 }
             }
 
-            System.out.print("Dobara khelna hai? (yes/no): ");
-            dobara = input.nextLine();
+            System.out.print("Do you want to play again? (yes/no): ");
+            playAgain = input.nextLine();
 
-        } while (dobara.equalsIgnoreCase("yes"));
+        } while (playAgain.equalsIgnoreCase("yes"));
 
-        System.out.println("Game khatam, bye!");
+        System.out.println("Game Over, Bye!");
         input.close();
     }
 }
